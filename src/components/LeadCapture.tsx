@@ -1,7 +1,74 @@
 import { motion } from "motion/react";
-import { Send } from "lucide-react";
+import { Send, CheckCircle2, Loader2 } from "lucide-react";
+import React, { useState } from "react";
+import TermsModal from "./TermsModal";
 
 export default function LeadCapture() {
+  const [isTermsOpen, setIsTermsOpen] = useState(false);
+  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    company: "",
+    revenue: "",
+    struggles: "",
+    help: ""
+  });
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handleInitialSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    
+    // Basic validation
+    if (!formData.name || !formData.email || !formData.company || !formData.revenue || !formData.struggles || !formData.help) {
+      setError("Please fill out all required fields.");
+      return;
+    }
+
+    // Email validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(formData.email)) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+
+    setIsTermsOpen(true);
+  };
+
+  const handleFinalSubmit = async () => {
+    setIsLoading(true);
+    setError("");
+
+    try {
+      const response = await fetch('/api/sendInquiry', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to send inquiry');
+      }
+
+      setIsSubmitted(true);
+    } catch (err: any) {
+      setError(err.message || 'Something went wrong. Please try again.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
     <section
       id="contact"
@@ -27,20 +94,34 @@ export default function LeadCapture() {
           viewport={{ once: true }}
           className="mx-auto max-w-xl bg-zinc-900/50 backdrop-blur-xl border border-white/10 p-8 sm:p-10 rounded-3xl shadow-2xl"
         >
-          <form action="#" method="POST" className="space-y-6">
-            <div className="grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2">
+          {isSubmitted ? (
+            <div className="text-center py-12">
+              <div className="mx-auto w-16 h-16 bg-white/10 rounded-full flex items-center justify-center mb-6">
+                <CheckCircle2 className="w-8 h-8 text-white" />
+              </div>
+              <h3 className="text-2xl font-display font-bold text-white mb-4">Request Received</h3>
+              <p className="text-zinc-400">
+                Thank you for your interest. I will review your information and get back to you within 2 hours.
+              </p>
+            </div>
+          ) : (
+            <form onSubmit={handleInitialSubmit} className="space-y-6">
+              <div className="grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <label
                   htmlFor="name"
                   className="block text-sm font-medium leading-6 text-white"
                 >
-                  Full Name
+                  Full Name *
                 </label>
                 <div className="mt-2">
                   <input
                     type="text"
                     name="name"
                     id="name"
+                    required
+                    value={formData.name}
+                    onChange={handleChange}
                     autoComplete="name"
                     className="block w-full rounded-xl border-0 bg-white/5 py-3 px-4 text-white shadow-sm ring-1 ring-inset ring-white/10 focus:ring-2 focus:ring-inset focus:ring-white sm:text-sm sm:leading-6 transition-all"
                     placeholder="John Doe"
@@ -53,13 +134,16 @@ export default function LeadCapture() {
                   htmlFor="email"
                   className="block text-sm font-medium leading-6 text-white"
                 >
-                  Work Email
+                  Email Address *
                 </label>
                 <div className="mt-2">
                   <input
                     type="email"
                     name="email"
                     id="email"
+                    required
+                    value={formData.email}
+                    onChange={handleChange}
                     autoComplete="email"
                     className="block w-full rounded-xl border-0 bg-white/5 py-3 px-4 text-white shadow-sm ring-1 ring-inset ring-white/10 focus:ring-2 focus:ring-inset focus:ring-white sm:text-sm sm:leading-6 transition-all"
                     placeholder="john@company.com"
@@ -72,13 +156,16 @@ export default function LeadCapture() {
                   htmlFor="company"
                   className="block text-sm font-medium leading-6 text-white"
                 >
-                  Company Name
+                  Company Name *
                 </label>
                 <div className="mt-2">
                   <input
                     type="text"
                     name="company"
                     id="company"
+                    required
+                    value={formData.company}
+                    onChange={handleChange}
                     className="block w-full rounded-xl border-0 bg-white/5 py-3 px-4 text-white shadow-sm ring-1 ring-inset ring-white/10 focus:ring-2 focus:ring-inset focus:ring-white sm:text-sm sm:leading-6 transition-all"
                     placeholder="Acme Corp"
                   />
@@ -90,12 +177,15 @@ export default function LeadCapture() {
                   htmlFor="revenue"
                   className="block text-sm font-medium leading-6 text-white"
                 >
-                  Monthly Revenue
+                  Estimated Monthly Revenue *
                 </label>
                 <div className="mt-2">
                   <select
                     id="revenue"
                     name="revenue"
+                    required
+                    value={formData.revenue}
+                    onChange={handleChange}
                     className="block w-full rounded-xl border-0 bg-white/5 py-3 px-4 text-white shadow-sm ring-1 ring-inset ring-white/10 focus:ring-2 focus:ring-inset focus:ring-white sm:text-sm sm:leading-6 transition-all [&>option]:bg-zinc-900"
                   >
                     <option value="">Select an option</option>
@@ -109,30 +199,70 @@ export default function LeadCapture() {
 
               <div className="sm:col-span-2">
                 <label
-                  htmlFor="problem"
+                  htmlFor="struggles"
                   className="block text-sm font-medium leading-6 text-white"
                 >
-                  Biggest Marketing Problem
+                  What are you struggling with in your business? *
                 </label>
                 <div className="mt-2">
                   <textarea
-                    name="problem"
-                    id="problem"
-                    rows={4}
+                    name="struggles"
+                    id="struggles"
+                    required
+                    value={formData.struggles}
+                    onChange={handleChange}
+                    rows={3}
                     className="block w-full rounded-xl border-0 bg-white/5 py-3 px-4 text-white shadow-sm ring-1 ring-inset ring-white/10 focus:ring-2 focus:ring-inset focus:ring-white sm:text-sm sm:leading-6 transition-all resize-none"
                     placeholder="e.g., We get traffic but no sales, or our ad costs are too high..."
                   />
                 </div>
               </div>
+
+              <div className="sm:col-span-2">
+                <label
+                  htmlFor="help"
+                  className="block text-sm font-medium leading-6 text-white"
+                >
+                  What do you need help with? *
+                </label>
+                <div className="mt-2">
+                  <textarea
+                    name="help"
+                    id="help"
+                    required
+                    value={formData.help}
+                    onChange={handleChange}
+                    rows={3}
+                    className="block w-full rounded-xl border-0 bg-white/5 py-3 px-4 text-white shadow-sm ring-1 ring-inset ring-white/10 focus:ring-2 focus:ring-inset focus:ring-white sm:text-sm sm:leading-6 transition-all resize-none"
+                    placeholder="e.g., I need a new website and someone to run my Facebook ads..."
+                  />
+                </div>
+              </div>
             </div>
+
+            {error && (
+              <div className="mt-4 p-4 bg-red-500/10 border border-red-500/20 rounded-xl">
+                <p className="text-sm text-red-400 text-center">{error}</p>
+              </div>
+            )}
 
             <div className="mt-8">
               <button
                 type="submit"
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-8 py-4 text-base font-semibold text-black shadow-sm hover:bg-gray-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white transition-all"
+                disabled={isLoading}
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-8 py-4 text-base font-semibold text-black shadow-sm hover:bg-gray-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white transition-all disabled:opacity-70 disabled:cursor-not-allowed"
               >
-                Get Your Free Growth Plan
-                <Send className="w-5 h-5" />
+                {isLoading ? (
+                  <>
+                    Processing...
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                  </>
+                ) : (
+                  <>
+                    Get Your Free Growth Plan
+                    <Send className="w-5 h-5" />
+                  </>
+                )}
               </button>
             </div>
 
@@ -144,8 +274,16 @@ export default function LeadCapture() {
               I respect your privacy. No spam, ever.
             </p>
           </form>
+          )}
         </motion.div>
       </div>
+
+      <TermsModal 
+        isOpen={isTermsOpen} 
+        onClose={() => setIsTermsOpen(false)} 
+        mode="accept" 
+        onAccept={handleFinalSubmit} 
+      />
     </section>
   );
 }

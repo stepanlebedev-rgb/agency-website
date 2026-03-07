@@ -11,31 +11,31 @@ export default function Navbar() {
         <div className="relative flex items-center justify-center h-20">
           <div className="hidden md:flex items-baseline space-x-8">
             <a
-              href="#services"
+              href="/#services"
               className="text-gray-300 hover:text-white transition-colors px-3 py-2 rounded-md text-sm font-medium"
             >
               Services
             </a>
             <a
-              href="#roi"
+              href="/#roi"
               className="text-gray-300 hover:text-white transition-colors px-3 py-2 rounded-md text-sm font-medium"
             >
               The ROI
             </a>
             <a
-              href="#how-it-works"
+              href="/#how-it-works"
               className="text-gray-300 hover:text-white transition-colors px-3 py-2 rounded-md text-sm font-medium"
             >
               Process
             </a>
             <a
-              href="#about"
+              href="/#about"
               className="text-gray-300 hover:text-white transition-colors px-3 py-2 rounded-md text-sm font-medium"
             >
               About
             </a>
             <a
-              href="#contact"
+              href="/#contact"
               className="bg-white hover:bg-gray-200 text-black px-5 py-2.5 rounded-full text-sm font-medium transition-all shadow-[0_0_15px_rgba(255,255,255,0.1)] hover:shadow-[0_0_25px_rgba(255,255,255,0.2)]"
             >
               Book a Call
@@ -66,35 +66,35 @@ export default function Navbar() {
         >
           <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
             <a
-              href="#services"
+              href="/#services"
               onClick={() => setIsOpen(false)}
               className="text-gray-300 hover:text-white block px-3 py-2 rounded-md text-base font-medium"
             >
               Services
             </a>
             <a
-              href="#roi"
+              href="/#roi"
               onClick={() => setIsOpen(false)}
               className="text-gray-300 hover:text-white block px-3 py-2 rounded-md text-base font-medium"
             >
               The ROI
             </a>
             <a
-              href="#how-it-works"
+              href="/#how-it-works"
               onClick={() => setIsOpen(false)}
               className="text-gray-300 hover:text-white block px-3 py-2 rounded-md text-base font-medium"
             >
               Process
             </a>
             <a
-              href="#about"
+              href="/#about"
               onClick={() => setIsOpen(false)}
               className="text-gray-300 hover:text-white block px-3 py-2 rounded-md text-base font-medium"
             >
               About
             </a>
             <a
-              href="#contact"
+              href="/#contact"
               onClick={() => setIsOpen(false)}
               className="bg-white text-black block px-3 py-2 rounded-md text-base font-medium mt-4 text-center"
             >

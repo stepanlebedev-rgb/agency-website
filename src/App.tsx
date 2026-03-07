@@ -1,25 +1,14 @@
-import Navbar from "./components/Navbar";
-import Hero from "./components/Hero";
-import RoiCalculator from "./components/RoiCalculator";
-import Services from "./components/Services";
-import HowItWorks from "./components/HowItWorks";
-import About from "./components/About";
-import LeadCapture from "./components/LeadCapture";
-import Footer from "./components/Footer";
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import Home from './Home';
+import TermsOfService from './pages/TermsOfService';
 
 export default function App() {
   return (
-    <div className="min-h-screen bg-ink text-white selection:bg-white/30">
-      <Navbar />
-      <main>
-        <Hero />
-        <RoiCalculator />
-        <Services />
-        <HowItWorks />
-        <About />
-        <LeadCapture />
-      </main>
-      <Footer />
-    </div>
+    <Router>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/terms-of-service" element={<TermsOfService />} />
+      </Routes>
+    </Router>
   );
 }
