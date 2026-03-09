@@ -1,19 +1,20 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
-import { Calculator, TrendingUp, DollarSign, Users } from 'lucide-react';
+import { Calculator, TrendingUp, DollarSign, Users, Target, BarChart } from 'lucide-react';
 
 export default function RoiCalculator() {
-  const [adSpend, setAdSpend] = useState<number>(3000);
-  const [aov, setAov] = useState<number>(150);
-  const [margin, setMargin] = useState<number>(60);
-  const [roas, setRoas] = useState<number>(3);
+  const [dailySpend, setDailySpend] = useState<number>(100);
+  const [cpl, setCpl] = useState<number>(10);
+  const [conversionRate, setConversionRate] = useState<number>(20);
+  const [revenuePerCustomer, setRevenuePerCustomer] = useState<number>(500);
 
   // Calculations
-  const revenue = adSpend * roas;
-  const grossProfit = revenue * (margin / 100);
-  const netProfit = grossProfit - adSpend;
-  const yearlyProfit = netProfit * 12;
-  const newCustomers = Math.floor(revenue / aov);
+  const monthlySpend = dailySpend * 30;
+  const estimatedLeads = Math.floor(monthlySpend / cpl);
+  const estimatedCustomers = Math.floor(estimatedLeads * (conversionRate / 100));
+  const cac = estimatedCustomers > 0 ? Math.floor(monthlySpend / estimatedCustomers) : 0;
+  const estimatedRevenue = estimatedCustomers * revenuePerCustomer;
+  const roas = monthlySpend > 0 ? (estimatedRevenue / monthlySpend).toFixed(1) : "0.0";
 
   return (
     <section id="roi" className="py-24 sm:py-32 bg-zinc-950 border-y border-white/5 overflow-hidden">
@@ -29,26 +30,27 @@ export default function RoiCalculator() {
           >
             <h2 className="text-xs font-semibold leading-7 text-zinc-400 uppercase tracking-widest flex items-center gap-2">
               <Calculator className="w-4 h-4" />
-              Interactive ROI Calculator
+              Advertising Performance Calculator
             </h2>
-            <p className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl font-display">
-              Stop guessing. <br/>Start projecting.
+            <p className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl font-display leading-tight">
+              Focus on ROI. <br className="hidden sm:block"/>
+              Scale with confidence.
             </p>
             <p className="mt-6 text-lg leading-8 text-gray-400 font-light">
-              Don't spend a dime on ads until you know the math works. Use this calculator to see exactly how much profit a dialed-in ad campaign and optimized website can generate for your business.
+              Stop guessing and start growing. Use our performance calculator to see how your ad spend translates into real business growth.
             </p>
             
             <div className="mt-10 space-y-8">
               <div className="flex gap-4">
                 <div className="flex-shrink-0 mt-1">
                   <div className="flex items-center justify-center w-10 h-10 rounded-full bg-white/5 border border-white/10">
-                    <TrendingUp className="w-5 h-5 text-white" />
+                    <Target className="w-5 h-5 text-white" />
                   </div>
                 </div>
                 <div>
-                  <h3 className="text-lg font-semibold text-white font-display">Average Minimum ROI: 3x</h3>
+                  <h3 className="text-lg font-semibold text-white font-display">Predictable Growth</h3>
                   <p className="mt-2 text-sm text-gray-400 font-light">
-                    While results vary, a 300% Return on Ad Spend (ROAS) is our baseline target for optimized ecommerce and local funnels.
+                    We focus on the metrics that matter: leads, customers, and return on ad spend.
                   </p>
                 </div>
               </div>
@@ -56,13 +58,13 @@ export default function RoiCalculator() {
               <div className="flex gap-4">
                 <div className="flex-shrink-0 mt-1">
                   <div className="flex items-center justify-center w-10 h-10 rounded-full bg-white/5 border border-white/10">
-                    <DollarSign className="w-5 h-5 text-white" />
+                    <BarChart className="w-5 h-5 text-white" />
                   </div>
                 </div>
                 <div>
-                  <h3 className="text-lg font-semibold text-white font-display">Profit, Not Just Revenue</h3>
+                  <h3 className="text-lg font-semibold text-white font-display">Performance Driven</h3>
                   <p className="mt-2 text-sm text-gray-400 font-light">
-                    Vanity metrics don't pay the bills. We calculate your actual take-home profit after ad spend and product costs.
+                    Our strategies are optimized daily to lower your CAC and maximize your profit margins.
                   </p>
                 </div>
               </div>
@@ -74,74 +76,74 @@ export default function RoiCalculator() {
             initial={{ opacity: 0, x: 20 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
-            className="relative"
+            className="relative w-full max-w-full"
           >
             <div className="absolute -inset-1 bg-gradient-to-b from-white/20 to-transparent rounded-[2rem] blur-lg opacity-20 pointer-events-none" />
             
-            <div className="relative bg-ink border border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl">
+            <div className="relative bg-ink border border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl w-full">
               <div className="space-y-6">
                 
                 {/* Inputs */}
                 <div>
                   <div className="flex justify-between mb-2">
-                    <label className="text-sm font-medium text-white">Monthly Ad Spend</label>
-                    <span className="text-sm text-zinc-400">${adSpend.toLocaleString()}</span>
+                    <label className="text-sm font-medium text-white">Daily Ad Spend</label>
+                    <span className="text-sm text-zinc-400">${dailySpend.toLocaleString()}</span>
                   </div>
                   <input 
                     type="range" 
-                    min="500" 
-                    max="20000" 
-                    step="500"
-                    value={adSpend} 
-                    onChange={(e) => setAdSpend(Number(e.target.value))}
-                    className="w-full h-2 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-white"
-                  />
-                </div>
-
-                <div>
-                  <div className="flex justify-between mb-2">
-                    <label className="text-sm font-medium text-white">Average Order Value (Sale Price)</label>
-                    <span className="text-sm text-zinc-400">${aov.toLocaleString()}</span>
-                  </div>
-                  <input 
-                    type="range" 
-                    min="20" 
-                    max="2000" 
-                    step="10"
-                    value={aov} 
-                    onChange={(e) => setAov(Number(e.target.value))}
-                    className="w-full h-2 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-white"
-                  />
-                </div>
-
-                <div>
-                  <div className="flex justify-between mb-2">
-                    <label className="text-sm font-medium text-white">Profit Margin (After Product Cost)</label>
-                    <span className="text-sm text-zinc-400">{margin}%</span>
-                  </div>
-                  <input 
-                    type="range" 
-                    min="10" 
-                    max="95" 
+                    min="15" 
+                    max="1000" 
                     step="5"
-                    value={margin} 
-                    onChange={(e) => setMargin(Number(e.target.value))}
+                    value={dailySpend} 
+                    onChange={(e) => setDailySpend(Number(e.target.value))}
                     className="w-full h-2 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-white"
                   />
                 </div>
 
                 <div>
                   <div className="flex justify-between mb-2">
-                    <label className="text-sm font-medium text-white">Expected ROAS (Return on Ad Spend)</label>
-                    <span className="text-sm text-zinc-400">{roas}x</span>
+                    <label className="text-sm font-medium text-white">Cost Per Lead (CPL)</label>
+                    <span className="text-sm text-zinc-400">${cpl.toFixed(2)}</span>
                   </div>
                   <input 
                     type="range" 
-                    min="1.5" 
-                    max="10" 
-                    step="0.5"
-                    value={roas} 
-                    onChange={(e) => setRoas(Number(e.target.value))}
+                    min="1" 
+                    max="100" 
+                    step="1"
+                    value={cpl} 
+                    onChange={(e) => setCpl(Number(e.target.value))}
+                    className="w-full h-2 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-white"
+                  />
+                </div>
+
+                <div>
+                  <div className="flex justify-between mb-2">
+                    <label className="text-sm font-medium text-white">Lead to Customer Rate (%)</label>
+                    <span className="text-sm text-zinc-400">{conversionRate}%</span>
+                  </div>
+                  <input 
+                    type="range" 
+                    min="1" 
+                    max="100" 
+                    step="1"
+                    value={conversionRate} 
+                    onChange={(e) => setConversionRate(Number(e.target.value))}
+                    className="w-full h-2 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-white"
+                  />
+                </div>
+
+                <div>
+                  <div className="flex justify-between mb-2">
+                    <label className="text-sm font-medium text-white">Revenue Per Customer</label>
+                    <span className="text-sm text-zinc-400">${revenuePerCustomer.toLocaleString()}</span>
+                  </div>
+                  <input 
+                    type="range" 
+                    min="100" 
+                    max="10000" 
+                    step="100"
+                    value={revenuePerCustomer} 
+                    onChange={(e) => setRevenuePerCustomer(Number(e.target.value))}
                     className="w-full h-2 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-white"
                   />
                 </div>
@@ -150,39 +152,63 @@ export default function RoiCalculator() {
 
               {/* Results */}
               <div className="mt-8 pt-8 border-t border-white/10">
-                <div className="grid grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                   
-                  <div className="col-span-2 sm:col-span-1">
-                    <p className="text-sm text-zinc-400 mb-1">Monthly Net Profit</p>
-                    <p className={`text-4xl font-display font-bold tracking-tight ${netProfit >= 0 ? 'text-white' : 'text-red-400'}`}>
-                      ${netProfit.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                  <div className="bg-white/5 rounded-xl p-4 border border-white/5">
+                    <div className="flex items-center gap-3 mb-2">
+                      <Users className="w-4 h-4 text-zinc-400" />
+                      <p className="text-[10px] text-zinc-400 uppercase tracking-wider">Est. Leads / Mo</p>
+                    </div>
+                    <p className="text-2xl sm:text-3xl font-display font-bold text-white">
+                      {estimatedLeads.toLocaleString()}
                     </p>
                   </div>
                   
-                  <div className="col-span-2 sm:col-span-1">
-                    <p className="text-sm text-zinc-400 mb-1">Yearly Net Profit</p>
-                    <p className={`text-4xl font-display font-bold tracking-tight ${yearlyProfit >= 0 ? 'text-white' : 'text-red-400'}`}>
-                      ${yearlyProfit.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                  <div className="bg-white/5 rounded-xl p-4 border border-white/5">
+                    <div className="flex items-center gap-3 mb-2">
+                      <Target className="w-4 h-4 text-zinc-400" />
+                      <p className="text-[10px] text-zinc-400 uppercase tracking-wider">Est. Customers / Mo</p>
+                    </div>
+                    <p className="text-2xl sm:text-3xl font-display font-bold text-white">
+                      {estimatedCustomers.toLocaleString()}
                     </p>
                   </div>
 
-                  <div className="col-span-2 flex items-center justify-between bg-white/5 rounded-xl p-4 border border-white/5">
-                    <div className="flex items-center gap-3">
-                      <Users className="w-5 h-5 text-zinc-400" />
-                      <span className="text-sm font-medium text-white">New Clients / Month</span>
+                  <div className="bg-white/5 rounded-xl p-4 border border-white/5">
+                    <div className="flex items-center gap-3 mb-2">
+                      <DollarSign className="w-4 h-4 text-zinc-400" />
+                      <p className="text-[10px] text-zinc-400 uppercase tracking-wider">CAC (Acquisition Cost)</p>
                     </div>
-                    <span className="text-xl font-bold text-white font-display">+{newCustomers}</span>
+                    <p className="text-2xl sm:text-3xl font-display font-bold text-white">
+                      ${cac.toLocaleString()}
+                    </p>
+                  </div>
+
+                  <div className="bg-white/5 rounded-xl p-4 border border-white/5">
+                    <div className="flex items-center gap-3 mb-2">
+                      <TrendingUp className="w-4 h-4 text-zinc-400" />
+                      <p className="text-[10px] text-zinc-400 uppercase tracking-wider">Estimated ROAS</p>
+                    </div>
+                    <p className="text-2xl sm:text-3xl font-display font-bold text-white">
+                      {roas}x
+                    </p>
                   </div>
 
                 </div>
               </div>
 
+              <div className="mt-6">
+                <p className="text-[10px] text-zinc-500 leading-relaxed italic text-center">
+                  *Disclaimer: Results are estimates based on user inputs. Actual advertising performance depends on multiple factors including market conditions, product quality, and campaign strategy.
+                </p>
+              </div>
+
               <div className="mt-8">
                 <a 
                   href="#contact" 
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-8 py-4 text-base font-semibold text-black shadow-sm hover:bg-gray-200 transition-all"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-8 py-4 text-base font-semibold text-black shadow-sm hover:bg-gray-200 transition-all btn-large"
                 >
-                  Make This Your Reality
+                  Build Your Custom Strategy
                 </a>
               </div>
 

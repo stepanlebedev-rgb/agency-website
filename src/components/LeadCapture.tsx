@@ -12,10 +12,11 @@ export default function LeadCapture() {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
+    phone: "",
     company: "",
     revenue: "",
-    struggles: "",
-    help: ""
+    problem: "",
+    contactMethod: "Email"
   });
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -27,7 +28,7 @@ export default function LeadCapture() {
     setError("");
     
     // Basic validation
-    if (!formData.name || !formData.email || !formData.company || !formData.revenue || !formData.struggles || !formData.help) {
+    if (!formData.name || !formData.email || !formData.phone || !formData.revenue || !formData.problem) {
       setError("Please fill out all required fields.");
       return;
     }
@@ -52,7 +53,11 @@ export default function LeadCapture() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          ...formData,
+          struggles: formData.problem,
+          help: `Preferred Contact: ${formData.contactMethod}. Phone: ${formData.phone}`
+        }),
       });
 
       const data = await response.json();
@@ -72,19 +77,18 @@ export default function LeadCapture() {
   return (
     <section
       id="contact"
-      className="relative py-24 sm:py-32 bg-ink overflow-hidden"
+      className="relative py-24 sm:py-32 lg:py-40 bg-ink overflow-hidden"
     >
       <div className="absolute inset-0 bg-zinc-900/20 pointer-events-none" />
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-white/5 rounded-full blur-[120px] pointer-events-none" />
 
       <div className="mx-auto max-w-7xl px-6 lg:px-8 relative z-10">
-        <div className="mx-auto max-w-2xl text-center mb-16">
-          <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl font-display">
+        <div className="mx-auto max-w-2xl text-center mb-16 sm:mb-20">
+          <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl font-display">
             Ready to scale your business?
           </h2>
-          <p className="mt-4 text-lg leading-8 text-gray-400 font-light">
-            Fill out the form below to get your free, custom growth plan. No
-            commitment required.
+          <p className="mt-6 text-lg leading-8 text-gray-400 font-light max-w-xl mx-auto">
+            Fill out the form below to get your free, custom growth plan. I respond to all inquiries within 2 hours.
           </p>
         </div>
 
@@ -92,7 +96,7 @@ export default function LeadCapture() {
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="mx-auto max-w-xl bg-zinc-900/50 backdrop-blur-xl border border-white/10 p-8 sm:p-10 rounded-3xl shadow-2xl"
+          className="mx-auto max-w-2xl bg-zinc-900/50 backdrop-blur-xl border border-white/10 p-6 sm:p-10 lg:p-12 rounded-3xl shadow-2xl"
         >
           {isSubmitted ? (
             <div className="text-center py-12">
@@ -105,16 +109,15 @@ export default function LeadCapture() {
               </p>
             </div>
           ) : (
-            <form onSubmit={handleInitialSubmit} className="space-y-6">
-              <div className="grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2">
-              <div className="sm:col-span-2">
-                <label
-                  htmlFor="name"
-                  className="block text-sm font-medium leading-6 text-white"
-                >
-                  Full Name *
-                </label>
-                <div className="mt-2">
+            <form onSubmit={handleInitialSubmit} className="space-y-8">
+              <div className="grid grid-cols-1 gap-y-6 sm:grid-cols-2 sm:gap-x-8">
+                <div className="sm:col-span-2">
+                  <label
+                    htmlFor="name"
+                    className="block text-sm font-medium leading-6 text-white mb-2"
+                  >
+                    Full Name *
+                  </label>
                   <input
                     type="text"
                     name="name"
@@ -123,20 +126,18 @@ export default function LeadCapture() {
                     value={formData.name}
                     onChange={handleChange}
                     autoComplete="name"
-                    className="block w-full rounded-xl border-0 bg-white/5 py-3 px-4 text-white shadow-sm ring-1 ring-inset ring-white/10 focus:ring-2 focus:ring-inset focus:ring-white sm:text-sm sm:leading-6 transition-all"
+                    className="block w-full rounded-xl border-0 bg-white/5 py-4 px-4 text-white shadow-sm ring-1 ring-inset ring-white/10 focus:ring-2 focus:ring-inset focus:ring-white sm:text-sm transition-all"
                     placeholder="John Doe"
                   />
                 </div>
-              </div>
 
-              <div className="sm:col-span-2">
-                <label
-                  htmlFor="email"
-                  className="block text-sm font-medium leading-6 text-white"
-                >
-                  Email Address *
-                </label>
-                <div className="mt-2">
+                <div>
+                  <label
+                    htmlFor="email"
+                    className="block text-sm font-medium leading-6 text-white mb-2"
+                  >
+                    Email Address *
+                  </label>
                   <input
                     type="email"
                     name="email"
@@ -145,48 +146,63 @@ export default function LeadCapture() {
                     value={formData.email}
                     onChange={handleChange}
                     autoComplete="email"
-                    className="block w-full rounded-xl border-0 bg-white/5 py-3 px-4 text-white shadow-sm ring-1 ring-inset ring-white/10 focus:ring-2 focus:ring-inset focus:ring-white sm:text-sm sm:leading-6 transition-all"
+                    className="block w-full rounded-xl border-0 bg-white/5 py-4 px-4 text-white shadow-sm ring-1 ring-inset ring-white/10 focus:ring-2 focus:ring-inset focus:ring-white sm:text-sm transition-all"
                     placeholder="john@company.com"
                   />
                 </div>
-              </div>
 
-              <div className="sm:col-span-2">
-                <label
-                  htmlFor="company"
-                  className="block text-sm font-medium leading-6 text-white"
-                >
-                  Company Name *
-                </label>
-                <div className="mt-2">
+                <div>
+                  <label
+                    htmlFor="phone"
+                    className="block text-sm font-medium leading-6 text-white mb-2"
+                  >
+                    Phone Number *
+                  </label>
+                  <input
+                    type="tel"
+                    name="phone"
+                    id="phone"
+                    required
+                    value={formData.phone}
+                    onChange={handleChange}
+                    autoComplete="tel"
+                    className="block w-full rounded-xl border-0 bg-white/5 py-4 px-4 text-white shadow-sm ring-1 ring-inset ring-white/10 focus:ring-2 focus:ring-inset focus:ring-white sm:text-sm transition-all"
+                    placeholder="+1 (555) 000-0000"
+                  />
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label
+                    htmlFor="company"
+                    className="block text-sm font-medium leading-6 text-white mb-2"
+                  >
+                    Company Name
+                  </label>
                   <input
                     type="text"
                     name="company"
                     id="company"
-                    required
                     value={formData.company}
                     onChange={handleChange}
-                    className="block w-full rounded-xl border-0 bg-white/5 py-3 px-4 text-white shadow-sm ring-1 ring-inset ring-white/10 focus:ring-2 focus:ring-inset focus:ring-white sm:text-sm sm:leading-6 transition-all"
+                    className="block w-full rounded-xl border-0 bg-white/5 py-4 px-4 text-white shadow-sm ring-1 ring-inset ring-white/10 focus:ring-2 focus:ring-inset focus:ring-white sm:text-sm transition-all"
                     placeholder="Acme Corp"
                   />
                 </div>
-              </div>
 
-              <div className="sm:col-span-2">
-                <label
-                  htmlFor="revenue"
-                  className="block text-sm font-medium leading-6 text-white"
-                >
-                  Estimated Monthly Revenue *
-                </label>
-                <div className="mt-2">
+                <div>
+                  <label
+                    htmlFor="revenue"
+                    className="block text-sm font-medium leading-6 text-white mb-2"
+                  >
+                    Monthly Revenue *
+                  </label>
                   <select
                     id="revenue"
                     name="revenue"
                     required
                     value={formData.revenue}
                     onChange={handleChange}
-                    className="block w-full rounded-xl border-0 bg-white/5 py-3 px-4 text-white shadow-sm ring-1 ring-inset ring-white/10 focus:ring-2 focus:ring-inset focus:ring-white sm:text-sm sm:leading-6 transition-all [&>option]:bg-zinc-900"
+                    className="block w-full rounded-xl border-0 bg-white/5 py-4 px-4 text-white shadow-sm ring-1 ring-inset ring-white/10 focus:ring-2 focus:ring-inset focus:ring-white sm:text-sm transition-all [&>option]:bg-zinc-900"
                   >
                     <option value="">Select an option</option>
                     <option value="under-10k">Under $10k</option>
@@ -195,85 +211,81 @@ export default function LeadCapture() {
                     <option value="over-100k">$100k+</option>
                   </select>
                 </div>
-              </div>
 
-              <div className="sm:col-span-2">
-                <label
-                  htmlFor="struggles"
-                  className="block text-sm font-medium leading-6 text-white"
-                >
-                  What are you struggling with in your business? *
-                </label>
-                <div className="mt-2">
-                  <textarea
-                    name="struggles"
-                    id="struggles"
-                    required
-                    value={formData.struggles}
+                <div>
+                  <label
+                    htmlFor="contactMethod"
+                    className="block text-sm font-medium leading-6 text-white mb-2"
+                  >
+                    Preferred Contact Method
+                  </label>
+                  <select
+                    id="contactMethod"
+                    name="contactMethod"
+                    value={formData.contactMethod}
                     onChange={handleChange}
-                    rows={3}
-                    className="block w-full rounded-xl border-0 bg-white/5 py-3 px-4 text-white shadow-sm ring-1 ring-inset ring-white/10 focus:ring-2 focus:ring-inset focus:ring-white sm:text-sm sm:leading-6 transition-all resize-none"
+                    className="block w-full rounded-xl border-0 bg-white/5 py-4 px-4 text-white shadow-sm ring-1 ring-inset ring-white/10 focus:ring-2 focus:ring-inset focus:ring-white sm:text-sm transition-all [&>option]:bg-zinc-900"
+                  >
+                    <option value="Email">Email</option>
+                    <option value="Phone Call">Phone Call</option>
+                    <option value="Text Message">Text Message</option>
+                  </select>
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label
+                    htmlFor="problem"
+                    className="block text-sm font-medium leading-6 text-white mb-2"
+                  >
+                    Biggest Marketing Problem *
+                  </label>
+                  <textarea
+                    name="problem"
+                    id="problem"
+                    required
+                    value={formData.problem}
+                    onChange={handleChange}
+                    rows={4}
+                    className="block w-full rounded-xl border-0 bg-white/5 py-4 px-4 text-white shadow-sm ring-1 ring-inset ring-white/10 focus:ring-2 focus:ring-inset focus:ring-white sm:text-sm transition-all resize-none"
                     placeholder="e.g., We get traffic but no sales, or our ad costs are too high..."
                   />
                 </div>
               </div>
 
-              <div className="sm:col-span-2">
-                <label
-                  htmlFor="help"
-                  className="block text-sm font-medium leading-6 text-white"
-                >
-                  What do you need help with? *
-                </label>
-                <div className="mt-2">
-                  <textarea
-                    name="help"
-                    id="help"
-                    required
-                    value={formData.help}
-                    onChange={handleChange}
-                    rows={3}
-                    className="block w-full rounded-xl border-0 bg-white/5 py-3 px-4 text-white shadow-sm ring-1 ring-inset ring-white/10 focus:ring-2 focus:ring-inset focus:ring-white sm:text-sm sm:leading-6 transition-all resize-none"
-                    placeholder="e.g., I need a new website and someone to run my Facebook ads..."
-                  />
+              {error && (
+                <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-xl">
+                  <p className="text-sm text-red-400 text-center">{error}</p>
                 </div>
+              )}
+
+              <div className="pt-4">
+                <button
+                  type="submit"
+                  disabled={isLoading}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-8 py-5 text-lg font-semibold text-black shadow-sm hover:bg-gray-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white transition-all disabled:opacity-70 disabled:cursor-not-allowed"
+                >
+                  {isLoading ? (
+                    <>
+                      Processing...
+                      <Loader2 className="w-5 h-5 animate-spin" />
+                    </>
+                  ) : (
+                    <>
+                      Get Your Free Growth Plan
+                      <Send className="w-5 h-5" />
+                    </>
+                  )}
+                </button>
               </div>
-            </div>
-
-            {error && (
-              <div className="mt-4 p-4 bg-red-500/10 border border-red-500/20 rounded-xl">
-                <p className="text-sm text-red-400 text-center">{error}</p>
-              </div>
-            )}
-
-            <div className="mt-8">
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-8 py-4 text-base font-semibold text-black shadow-sm hover:bg-gray-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white transition-all disabled:opacity-70 disabled:cursor-not-allowed"
-              >
-                {isLoading ? (
-                  <>
-                    Processing...
-                    <Loader2 className="w-5 h-5 animate-spin" />
-                  </>
-                ) : (
-                  <>
-                    Get Your Free Growth Plan
-                    <Send className="w-5 h-5" />
-                  </>
-                )}
-              </button>
-            </div>
-
-            <p className="text-center text-sm text-zinc-300 mt-4 font-medium">
-              ⚡ I respond to all inquiries within 2 hours.
-            </p>
-            
-            <p className="text-center text-xs text-gray-500 mt-2">
-              I respect your privacy. No spam, ever.
-            </p>
-          </form>
+              
+              <p className="text-center text-sm text-zinc-300 mt-4 font-medium">
+                ⚡ I respond to all inquiries within 2 hours.
+              </p>
+              
+              <p className="text-center text-xs text-gray-500 mt-2">
+                I respect your privacy. No spam, ever.
+              </p>
+            </form>
           )}
         </motion.div>
       </div>
